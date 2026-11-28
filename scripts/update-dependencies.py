@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from datetime import datetime, timezone
+import hashlib
 import importlib.util
 import json
 import os
@@ -45,10 +48,94 @@ def latest(package):
     return stable
 
 
+def git_packages(lock):
+    packages = []
+    for package in tomllib.loads(lock.decode())["package"]:
+        source = package.get("source", "")
+        if not source.startswith("git+"):
+            continue
+        repository, revision = source.removeprefix("git+").rsplit("#", 1)
+        if "?" in repository:
+            raise RuntimeError(f"Locked selector is not a default branch: {repository}")
+        packages.append({"package": package["name"], "version": package["version"],
+                         "repository": repository, "locked_commit": revision})
+    return packages
+
+
+def default_heads(packages):
+    repositories = sorted({p["repository"] for p in packages})
+
+    def head(repository):
+        output = subprocess.check_output(["git", "ls-remote", "--exit-code", repository, "HEAD"],
+                                         cwd=ROOT, text=True, timeout=60)
+        return output.split()[0]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        return dict(zip(repositories, pool.map(head, repositories)))
+
+
+def project_z(apply, receipt_path):
+    lock_path = ROOT / "Cargo.lock"
+    original = lock_path.read_bytes()
+    packages = git_packages(original)
+    if not packages:
+        raise RuntimeError("Cargo.lock contains no Project Z packages")
+    if not apply:
+        heads = default_heads(packages)
+        print(json.dumps([{**p, "observed_default_head": heads[p["repository"]]} for p in packages], indent=2))
+        return 0
+
+    record_unchanged = receipt_path is not None
+    receipt_path = receipt_path or ROOT / "docs/evidence/dependencies-current.json"
+    receipt = {"schema_version": 1, "scope": "project-z", "base_commit": run("git", "rev-parse", "HEAD").strip(),
+               "observed_at_utc": datetime.now(timezone.utc).isoformat(), "checks": []}
+
+    def check(command):
+        print("+", " ".join(command), flush=True)
+        result = subprocess.run(command, cwd=ROOT)
+        receipt["checks"].append({"command": command, "exit_code": result.returncode})
+        result.check_returncode()
+
+    with build_lock():
+        try:
+            names = sorted({p["package"] for p in packages})
+            check(["cargo", "update", *(arg for name in names for arg in ("-p", name))])
+            updated = lock_path.read_bytes()
+            packages = git_packages(updated)
+            heads = default_heads(packages)
+            receipt["dependencies"] = [{**p, "observed_default_head": heads[p["repository"]]} for p in packages]
+            stale = [p["package"] for p in packages if p["locked_commit"] != heads[p["repository"]]]
+            if stale:
+                raise RuntimeError(f"Default branch moved during refresh: {', '.join(stale)}")
+            if updated != original:
+                check(["cargo", "check", "--locked", "--all-targets", "--all-features"])
+                check(["cargo", "test", "--locked", "--all-features"])
+                check(["cargo", "check", "--locked", "--no-default-features"])
+            receipt["status"] = "validated" if updated != original else "up-to-date"
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+            receipt.update(status="failed", error=str(error))
+            raise
+        finally:
+            new_lock = lock_path.read_bytes()
+            receipt["changed"] = new_lock != original
+            receipt["cargo_lock_sha256"] = hashlib.sha256(new_lock).hexdigest()
+            if receipt["changed"] or receipt["status"] == "failed" or record_unchanged:
+                receipt_path.parent.mkdir(parents=True, exist_ok=True)
+                receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
+    print(f"Project Z dependencies: {receipt['status']}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true", help="Rewrite external lower bounds, refresh Cargo.lock and run local validation")
+    parser.add_argument("--project-z", action="store_true", help="Refresh only Project Z Git packages and validate changes")
+    parser.add_argument("--receipt", type=Path, help="Receipt path for --project-z --apply")
     args = parser.parse_args()
+    if args.receipt and not (args.project_z and args.apply):
+        parser.error("--receipt requires --project-z --apply")
+    if args.project_z:
+        return project_z(args.apply, args.receipt)
     # The projection helper is source tooling; do not leave binary bytecode in
     # a directory that is included in the source package.
     sys.dont_write_bytecode = True
@@ -103,6 +190,6 @@ def main():
 if __name__ == "__main__":
     try:
         raise SystemExit(main())
-    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"Dependency update failed: {error}", file=sys.stderr)
         raise SystemExit(1)

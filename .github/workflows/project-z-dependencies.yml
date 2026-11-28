@@ -1,0 +1,97 @@
+name: Project Z dependency update
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: project-z-dependencies
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate latest Project Z sources
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      changed: ${{ steps.refresh.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Linux native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libx11-dev libfreetype-dev libfontconfig-dev libgl1-mesa-dev cmake ninja-build
+      - name: Update the lock and check compatibility
+        id: refresh
+        shell: bash
+        run: |
+          CANDIDATE="$RUNNER_TEMP/project-z-candidate"
+          mkdir -p "$CANDIDATE"
+          python scripts/update-dependencies.py --project-z --apply \
+            --receipt "$CANDIDATE/dependencies.json" 2>&1 | tee "$CANDIDATE/validation.log"
+          if git diff --quiet -- Cargo.lock; then
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
+            echo 'Project Z dependencies already match their default branches.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            echo 'The updated lock passed all compatibility checks.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the candidate lock and validation log
+        if: always() && steps.refresh.outcome != 'skipped'
+        run: |
+          cp Cargo.lock "$RUNNER_TEMP/project-z-candidate/Cargo.lock"
+          if [[ '${{ steps.refresh.outcome }}' == 'failure' ]]; then
+            echo 'Project Z refresh failed. Download the candidate lock, receipt and validation log to reproduce it.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v7.0.2
+        if: always() && steps.refresh.outcome != 'skipped'
+        with:
+          name: project-z-candidate
+          path: ${{ runner.temp }}/project-z-candidate
+          if-no-files-found: error
+          retention-days: 14
+
+  update-main:
+    name: Commit the validated lock
+    needs: validate
+    if: needs.validate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: project-z-candidate
+          path: ${{ runner.temp }}/project-z-candidate
+      - name: Verify the candidate and advance main
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, shutil
+          candidate = pathlib.Path(os.environ['RUNNER_TEMP']) / 'project-z-candidate'
+          receipt = json.loads((candidate / 'dependencies.json').read_text())
+          lock = candidate / 'Cargo.lock'
+          if (receipt['base_commit'] != os.environ['GITHUB_SHA']
+                  or receipt['status'] != 'validated'
+                  or hashlib.sha256(lock.read_bytes()).hexdigest() != receipt['cargo_lock_sha256']):
+              raise SystemExit('Candidate does not match the validated source and lock')
+          shutil.copyfile(lock, 'Cargo.lock')
+          shutil.copyfile(candidate / 'dependencies.json', 'docs/evidence/dependencies-current.json')
+          PY
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- Cargo.lock docs/evidence/dependencies-current.json
+          git commit -m 'chore(deps): refresh Project Z default branches'
+          git push origin HEAD:refs/heads/main

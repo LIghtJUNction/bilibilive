@@ -235,6 +235,14 @@ timer.stop()
 
 开发清单中的 Project Z 依赖使用各自 GitHub 仓库的默认分支，不固定 tag、revision 或 registry 版本。`Cargo.lock` 保存这一次验证采用的精确提交；下一轮更新重新获取当前分支头。
 
+GitHub Actions 的 [Project Z dependency update](https://github.com/LIghtJUNction/bilibilive/actions/workflows/project-z-dependencies.yml) 每 6 小时检查一次，也可手动运行。发现更新时先在 Linux 检查全部特性、运行测试，再检查无桌面构建。通过后将锁文件与 `docs/evidence/dependencies-current.json` 提交到 `main`。失败时可在该次运行下载 `project-z-candidate`，其中包含候选锁文件、依赖收据和构建日志。
+
+在本机执行同一轮 Project Z 更新：
+
+```sh
+python scripts/update-dependencies.py --project-z --apply
+```
+
 0.1.4 沿用 0.1.3 验证过的 Project Z 依赖，包括 zuse-computer 0.4.2。各依赖的锁定提交、此次观察到的默认分支提交以及更新时遇到的编译错误记录在[0.1.4 依赖收据](docs/evidence/dependencies-0.1.4.json)中。
 
 ```sh
