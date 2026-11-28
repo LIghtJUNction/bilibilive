@@ -193,7 +193,22 @@ fn prepare(
         max_steps: MAX_STEPS,
         max_wait_ms: MAX_WAIT_MS,
     };
-    let session = ModuleSession::default();
+    let host_commands = schema::operations()
+        .into_iter()
+        .map(|spec| spec.name)
+        .chain([
+            "status",
+            "start",
+            "stop",
+            "stream",
+            "wait",
+            "timer.start",
+            "timer.reset",
+            "timer.stop",
+            "timer.status",
+        ])
+        .flat_map(|name| [name.to_owned(), format!("bilibilive.{name}")]);
+    let session = ModuleSession::default().with_host_commands(host_commands);
     let prepared = match base {
         Some(base) => session.prepare_with_base(source, options, base),
         None => session.prepare(source, options),
