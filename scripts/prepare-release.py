@@ -62,6 +62,43 @@ def project_manifest(document: dict, versions: dict) -> dict:
     return document
 
 
+def package_projection_versions(document: dict, versions: dict, source_dir: Path) -> dict:
+    missing = {
+        (declaration.get("package", alias), canonical(declaration["git"]))
+        for dependencies in tables(document)
+        for alias, declaration in dependencies.items()
+        if isinstance(declaration, dict) and "git" in declaration
+    } - versions.keys()
+    if not missing:
+        return versions
+
+    # Optional and development dependencies may be absent from a downstream
+    # graph. The package's committed workspace lock supplies those identities.
+    repository = Path(run("git", "rev-parse", "--show-toplevel", cwd=source_dir).strip()).resolve()
+    workspace = Path(run("cargo", "locate-project", "--workspace", "--message-format", "plain", cwd=source_dir).strip())
+    lock_path = workspace.resolve().with_name("Cargo.lock").relative_to(repository)
+    lock = tomllib.loads(run("git", "show", f"HEAD:{lock_path.as_posix()}", cwd=source_dir))
+    candidates = {}
+    for package in lock["package"]:
+        source = package.get("source", "")
+        if not source.startswith("git+"):
+            continue
+        key = package["name"], canonical(source)
+        if key not in missing:
+            continue
+        endpoint, _, revision = source.removeprefix("git+").partition("#")
+        if "?" in endpoint or not re.fullmatch(r"[0-9a-f]{40,64}", revision):
+            raise RuntimeError(f"{package['name']}: package lock needs an unqualified Git source and full revision")
+        candidates.setdefault(key, []).append(package["version"])
+    supplemental = {}
+    for key in sorted(missing):
+        matches = candidates.get(key, [])
+        if len(matches) != 1:
+            raise RuntimeError(f"{key[0]} ({key[1]}): expected one Git identity in the committed package lock, found {len(matches)}")
+        supplemental[key] = matches[0]
+    return versions | supplemental
+
+
 def toml_value(value):
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
@@ -176,7 +213,8 @@ def verify_dependency(package: dict, versions: dict, cache: Path) -> dict:
     if "Cargo.toml.orig" not in members:
         raise RuntimeError(f"{name}: archive has no original manifest for source comparison")
     actual_manifest = tomllib.loads(members["Cargo.toml.orig"].decode())
-    expected_manifest = project_manifest(tomllib.loads((source_dir / "Cargo.toml").read_text()), versions)
+    manifest = tomllib.loads((source_dir / "Cargo.toml").read_text())
+    expected_manifest = project_manifest(manifest, package_projection_versions(manifest, versions, source_dir))
     # Workspace membership affects the repository, not the published crate.
     expected_manifest.pop("workspace", None)
     actual_manifest.pop("workspace", None)

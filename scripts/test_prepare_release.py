@@ -59,6 +59,7 @@ class VerifyDependencyTests(unittest.TestCase):
             '[package]\nname = "fixture"\nversion = "1.0.0"\n'
             'repository = "https://github.com/lightjunction/fixture"\n'
         ).encode()
+        self.workspace_lock = None
         self.files = {
             "Cargo.toml": self.manifest,
             "src/lib.rs": b"pub fn value() -> u8 { 1 }\n",
@@ -94,6 +95,12 @@ class VerifyDependencyTests(unittest.TestCase):
             return self.revision + "\n"
         if args == ("git", "status", "--porcelain", "--untracked-files=no"):
             return ""
+        if args == ("git", "rev-parse", "--show-toplevel"):
+            return str(self.source) + "\n"
+        if args == ("cargo", "locate-project", "--workspace", "--message-format", "plain"):
+            return str(self.source / "Cargo.toml") + "\n"
+        if args == ("git", "show", "HEAD:Cargo.lock") and self.workspace_lock is not None:
+            return self.workspace_lock
         if args[:3] == ("cargo", "package", "--list"):
             return "\n".join(sorted(self.listed)) + "\n"
         self.fail(f"Unexpected command: {args}")
@@ -112,6 +119,22 @@ class VerifyDependencyTests(unittest.TestCase):
             receipt["publication_filelist_sha256"],
             hashlib.sha256("\n".join(sorted(expected)).encode()).hexdigest(),
         )
+
+    def test_inactive_git_dependency_uses_the_committed_package_lock(self):
+        manifest = self.manifest + b'\n[dependencies]\nhelper = { git = "https://github.com/lightjunction/helper.git", optional = true }\n'
+        (self.source / "Cargo.toml").write_bytes(manifest)
+        published = self.manifest + b'\n[dependencies]\nhelper = { version = "=2.0.0", optional = true }\n'
+        self.write_archive({"Cargo.toml": published, "Cargo.toml.orig": published})
+        self.workspace_lock = (
+            '[[package]]\nname = "helper"\nversion = "2.0.0"\n'
+            'source = "git+https://github.com/lightjunction/helper.git#' + self.revision + '"\n'
+        )
+        (self.source / "Cargo.lock").write_text(self.workspace_lock.replace("2.0.0", "3.0.0"))
+        self.assertEqual(self.verify()["package"], "fixture")
+
+        self.workspace_lock = self.workspace_lock.replace("2.0.0", "3.0.0")
+        with self.assertRaisesRegex(RuntimeError, "published manifest differs"):
+            self.verify()
 
     def test_source_omitted_from_registry_still_fails(self):
         self.write_archive()
