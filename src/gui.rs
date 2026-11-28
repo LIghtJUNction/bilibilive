@@ -918,21 +918,31 @@ impl Desktop {
                                 } else if !crate::app::is_success(&self.stream) {
                                     self.notice(
                                         if self.stream["room_remains_live"] == true {
-                                            "直播间已开播，但 OBS 自动推流失败。请检查 OBS 的连接和推流状态，再手动处理；无需重复开播。"
+                                            if self.stream["obs"]["start_requested"] == false {
+                                                "直播间已开播，但 OBS 同步失败。请检查 OBS 连接，再手动同步推流配置。"
+                                            } else {
+                                                "直播间已开播，但 OBS 自动推流失败。请检查 OBS 的连接和推流状态，再手动处理。"
+                                            }
                                         } else {
                                             "开播或推流地址请求未完成，请在完整操作中查看详细结果。"
                                         },
                                         false,
                                     );
                                 } else {
-                                    self.notice(
-                                        if method == "live.start" {
-                                            "开播请求已完成。"
-                                        } else {
-                                            "推流地址已更新。"
-                                        },
-                                        true,
-                                    );
+                                    let obs = &self.stream["obs"];
+                                    let message = if obs["started"] == true {
+                                        "直播间已开播，已请求 OBS 开始推流。"
+                                    } else if obs["configured"] == true {
+                                        "直播间已开播，推流配置已同步到 OBS。"
+                                    } else if method == "live.start" {
+                                        "开播请求已完成。"
+                                    } else {
+                                        "推流地址已更新。"
+                                    };
+                                    if obs["configured"] == true {
+                                        self.submit("obs.status", json!({}));
+                                    }
+                                    self.notice(message, true);
                                 }
                             }
                         }
@@ -1844,6 +1854,7 @@ impl Desktop {
             MUTED,
         );
         let (address, key) = self.stream_values();
+        let refresh = live && address.is_empty() && !self.read_only;
         let shown_address = if address.is_empty() {
             "获取后显示服务器地址"
         } else {
@@ -1890,14 +1901,29 @@ impl Desktop {
             canvas,
             104,
             Rect::new(x, bottom + 185., 116., 37.),
-            "获取推流地址",
+            if refresh {
+                "重新请求开播"
+            } else {
+                "获取推流地址"
+            },
             ButtonStyle::Secondary,
             !busy && !self.demo,
         ) {
-            self.submit(
-                "live.stream",
-                json!({"protocol": self.protocol, "strategy": self.strategy}),
-            );
+            let mut args = json!({"protocol": self.protocol, "strategy": self.strategy});
+            if refresh {
+                for (field, names) in [
+                    ("room_id", &["room_id", "roomid"][..]),
+                    ("area_id", &["area_v2_id", "area_id"][..]),
+                ] {
+                    let value = text(&self.room, names);
+                    if !value.is_empty() {
+                        args[field] = value.into();
+                    }
+                }
+                self.submit("live.start", args);
+            } else {
+                self.submit("live.stream", args);
+            }
         }
         if ui.button(
             canvas,
@@ -2873,6 +2899,8 @@ impl Desktop {
         canvas.text(
             if streaming {
                 "正在推流"
+            } else if connected {
+                "已连接，等待推流。"
             } else {
                 "开启 OBS 的 WebSocket 服务器后连接。"
             },
@@ -2953,7 +2981,7 @@ impl Desktop {
             ui,
             510,
             Rect::new(x, 553., half, 45.),
-            "自动保持 OBS 连接",
+            "保持 OBS 连接并同步地址",
             &mut self.obs_auto_connect,
         );
         toggle(
@@ -2985,7 +3013,10 @@ impl Desktop {
             ButtonStyle::Secondary,
             !busy && !self.demo,
         ) {
-            self.submit("obs.sync", json!({}));
+            self.submit(
+                "obs.sync",
+                json!({"protocol":self.protocol,"strategy":self.strategy}),
+            );
         }
         if ui.button(
             canvas,
@@ -2995,7 +3026,10 @@ impl Desktop {
             ButtonStyle::Quiet,
             !busy && !self.demo,
         ) {
-            self.submit("obs.start", json!({}));
+            self.submit(
+                "obs.start",
+                json!({"protocol":self.protocol,"strategy":self.strategy}),
+            );
         }
         if ui.button(
             canvas,

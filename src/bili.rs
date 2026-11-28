@@ -17,6 +17,29 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 type Fields = BTreeMap<String, String>;
 pub type BiliResult<T> = Result<T, String>;
 
+pub(crate) struct StreamEndpoints {
+    room_id: String,
+    data: Value,
+    protocol: &'static str,
+    strict: bool,
+}
+
+impl StreamEndpoints {
+    pub(crate) fn select(&self, args: Option<&Value>) -> BiliResult<Option<Value>> {
+        let (protocol, strict) = if let Some(args) = args {
+            if let Some(room_id) = args.get("room_id")
+                && positive_id(room_id, "room_id")?.parse::<u64>() != self.room_id.parse::<u64>()
+            {
+                return Ok(None);
+            }
+            protocol_policy(args)?
+        } else {
+            (self.protocol, self.strict)
+        };
+        select_stream_for(&self.data, protocol, strict).map(Some)
+    }
+}
+
 const APP_KEY: &str = "aae92bc66f3edfab";
 // Published client protocol constant, not a user credential.
 const APP_SECRET: &str = "af125a0d5279fd576c1b4418a3e8276d";
@@ -310,7 +333,7 @@ impl BiliClient {
             ),
             "delay.get" => self.delay_get(args),
             "delay.set" => self.delay_set(args),
-            "live.start" => self.start_live(args),
+            "live.start" => self.start_live(args).map(|(result, _)| result),
             "live.stop" => self.stop_live(args),
             "live.stream" => self.fetch_stream(args),
             "face.register" => self.face_register(args),
@@ -1166,7 +1189,7 @@ impl BiliClient {
         )
     }
 
-    fn start_live(&self, args: &Value) -> BiliResult<Value> {
+    pub(crate) fn start_live(&self, args: &Value) -> BiliResult<(Value, Option<StreamEndpoints>)> {
         self.authenticated()?;
         let room_id = self.room_id(args)?;
         let area = if let Some(value) = args.get("area_id") {
@@ -1178,7 +1201,7 @@ impl BiliClient {
             )?
         };
         // Validate the protocol policy before performing the mutation.
-        protocol_policy(args)?;
+        let (protocol, strict) = protocol_policy(args)?;
         let body = self.signed(
             self.with_csrf(fields([
                 ("area_v2", area),
@@ -1199,19 +1222,21 @@ impl BiliClient {
         )?)?;
         match raw.get("code").and_then(Value::as_i64) {
             Some(60024) => {
-                return Ok(
+                return Ok((
                     json!({"status":"verification_required", "room_id":room_id, "verification":{"type":60024,"url":raw.pointer("/data/qr"),"message":raw.get("message")}}),
-                );
+                    None,
+                ));
             }
             Some(60043) => {
-                return Ok(
+                return Ok((
                     json!({"status":"verification_required", "room_id":room_id, "verification":{"type":60043,"v_voucher":raw.pointer("/data/risk_extra/v_voucher"),"message":raw.get("message")}}),
-                );
+                    None,
+                ));
             }
             _ => (),
         }
         let data = self.data(raw)?;
-        let mut result = select_stream(&data, args).map_err(|error| {
+        let mut result = select_stream_for(&data, protocol, strict).map_err(|error| {
             format!("The live room started, but its stream endpoint could not be read: {error}")
         })?;
         result["room_id"] = json!(room_id);
@@ -1219,7 +1244,15 @@ impl BiliClient {
             result["status"] = json!("live");
         }
         result["change"] = data.get("change").cloned().unwrap_or(Value::Null);
-        Ok(result)
+        Ok((
+            result,
+            Some(StreamEndpoints {
+                room_id,
+                data,
+                protocol,
+                strict,
+            }),
+        ))
     }
 
     fn stop_live(&self, args: &Value) -> BiliResult<Value> {
@@ -2431,7 +2464,7 @@ fn percent_encode(value: &str, native: bool) -> String {
     result
 }
 
-fn protocol_policy(args: &Value) -> BiliResult<(&str, bool)> {
+fn protocol_policy(args: &Value) -> BiliResult<(&'static str, bool)> {
     let protocol = args
         .get("protocol")
         .and_then(Value::as_str)
@@ -2462,6 +2495,10 @@ fn protocol_policy(args: &Value) -> BiliResult<(&str, bool)> {
 
 fn select_stream(data: &Value, args: &Value) -> BiliResult<Value> {
     let (protocol, strict) = protocol_policy(args)?;
+    select_stream_for(data, protocol, strict)
+}
+
+fn select_stream_for(data: &Value, protocol: &str, strict: bool) -> BiliResult<Value> {
     let srt = data
         .get("protocols")
         .and_then(Value::as_array)
@@ -2684,9 +2721,9 @@ fn dm_track() -> String {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
-    fn live_fixture(body: Value) -> (BiliClient, std::thread::JoinHandle<String>) {
+    pub(crate) fn live_fixture(body: Value) -> (BiliClient, std::thread::JoinHandle<String>) {
         use std::io::{Read, Write};
         use std::net::TcpListener;
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();

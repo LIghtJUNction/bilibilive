@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "bilibilive_package_version": "0.1.4",
+  "recorded_at_utc": "2026-11-28T14:46:59.609209+00:00",
+  "baseline_commit": "b65412544797e529eb3ae53cf7db69000d5447d7",
+  "cargo_lock_sha256": "00fb722e3065e3044b5c8b567723da0375836e8c0f18e7ef99e99deaf917a355",
+  "dependencies": [
+    {
+      "package": "z64",
+      "repository": "https://github.com/LIghtJUNction/z64.git",
+      "version": "0.1.2",
+      "locked_commit": "7e9cff67beae2c484f8b9749b83ae24a1d0e1bbd",
+      "observed_default_head": "7d7ade9c1612fac91b8bddffc26235847a1f5f3d",
+      "observed_default_version": "0.1.2"
+    },
+    {
+      "package": "zcall",
+      "repository": "https://github.com/LIghtJUNction/zcall.git",
+      "version": "0.4.1",
+      "locked_commit": "8dd30a922a0aedbe821f610649b1ab26078d1882",
+      "observed_default_head": "9df1722e063ba12df1309b6b728b74debe1368ac",
+      "observed_default_version": "0.4.2"
+    },
+    {
+      "package": "zclap",
+      "repository": "https://github.com/LIghtJUNction/zclap.git",
+      "version": "0.1.4",
+      "locked_commit": "4d87f3ae3743e81509d5ac5500909955667c860f",
+      "observed_default_head": "6bc825d3bbba8570462d2bdce8cb7945286b12c9",
+      "observed_default_version": "0.1.4"
+    },
+    {
+      "package": "zconv",
+      "repository": "https://github.com/LIghtJUNction/zconv.git",
+      "version": "0.4.1",
+      "locked_commit": "f78b97b7065bbb7cf9ddfd0914d7f2296bbfe712",
+      "observed_default_head": "4fd0b919c331d82dba769608cae8c29b397da4b6",
+      "observed_default_version": "0.4.3"
+    },
+    {
+      "package": "zgpui",
+      "repository": "https://github.com/LIghtJUNction/zgpui.git",
+      "version": "0.1.6",
+      "locked_commit": "174a8b73087deeac2ecfa036cad8bddba71c612f",
+      "observed_default_head": "bd482f6868718b9766840db8ac5a04031ee4ea9d",
+      "observed_default_version": "0.1.9"
+    },
+    {
+      "package": "zmcpio",
+      "repository": "https://github.com/LIghtJUNction/zmcpio.git",
+      "version": "0.5.0",
+      "locked_commit": "c114a5ae9f925c64f3b090b8524016cbb90b6cff",
+      "observed_default_head": "9c1d8dfaf8432375de7f20dad74d756f2d52089d",
+      "observed_default_version": "0.5.3"
+    },
+    {
+      "package": "zsys",
+      "repository": "https://github.com/LIghtJUNction/zsys.git",
+      "version": "0.1.1",
+      "locked_commit": "808fcfdb73584ca7ca122e20b76f0209f56ab0f7",
+      "observed_default_head": "44dbc7f57ad2ba3336b95dde51f4a24005ea8d68",
+      "observed_default_version": "0.1.1"
+    },
+    {
+      "package": "zuse-computer",
+      "repository": "https://github.com/LIghtJUNction/zuse.git",
+      "version": "0.4.2",
+      "locked_commit": "d67e47c5dcd443ad9121a908ca57059160249051",
+      "observed_default_head": "e2cd5ac19ab1fce0a117baf4256f351e07f054ec",
+      "observed_default_version": "0.9.1"
+    }
+  ],
+  "default_branch_validation": {
+    "command": [
+      "cargo",
+      "check",
+      "--locked",
+      "--all-targets",
+      "--all-features"
+    ],
+    "exit_code": 101,
+    "diagnostic": "zcall 0.4.2 src/session/encoder.rs:152 initializes zconv StreamConfig without the required gemini_chat_history field (E0063)."
+  },
+  "release_resolution": "Retained the Project Z commits from bilibilive 0.1.3 for this patch release. The development manifest keeps unqualified default-branch Git dependencies."
+}

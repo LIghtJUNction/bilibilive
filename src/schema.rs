@@ -30,7 +30,10 @@ pub fn operations() -> Vec<Spec> {
     let number = json!({"type":"integer","minimum":0});
     let boolean = json!({"type":"boolean"});
     let object = json!({"type":"object"});
-    let stream = json!({"room_id":id,"area_id":id,"protocol":{"type":"string","enum":["rtmp","srt","srt-only"]},"strategy":{"type":"string","enum":["fallback","prefer","only","strict"]}});
+    let protocol = json!({"type":"string","enum":["rtmp","srt","srt-only"]});
+    let strategy = json!({"type":"string","enum":["fallback","prefer","only","strict"]});
+    let stream = json!({"room_id":id,"area_id":id,"protocol":protocol,"strategy":strategy});
+    let obs_stream = json!({"protocol":protocol,"strategy":strategy});
     let mut result = vec![
         spec(
             "doctor",
@@ -217,7 +220,7 @@ pub fn operations() -> Vec<Spec> {
         ),
         spec(
             "live.stream",
-            "Read the existing stream endpoint; this does not start a room",
+            "Read the stream endpoint from this session's start result or Bilibili's lookup endpoint",
             true,
             stream,
             &[],
@@ -315,16 +318,16 @@ pub fn operations() -> Vec<Spec> {
         ),
         spec(
             "obs.sync",
-            "Copy the existing selected stream endpoint to OBS",
+            "Copy the latest stream endpoint in this session to OBS, with platform lookup as fallback",
             false,
-            json!({}),
+            obs_stream.clone(),
             &[],
         ),
         spec(
             "obs.start",
-            "Configure OBS from the current stream endpoint and start output",
+            "Configure OBS from the latest stream endpoint in this session and start output",
             false,
-            json!({}),
+            obs_stream,
             &[],
         ),
         spec(

@@ -115,11 +115,17 @@ two-party broadcast, capture and media-exchange acceptance run.
 
 ## Deliberate behavioral differences
 
-- Looking up an existing stream address uses `FetchWebUpStreamAddr` and does
-  not silently start a room. Current StartLive refreshes the key of an already
-  live room through another `startLive` call. Bilibili may deprecate the lookup
-  endpoint; an error then asks for an explicit start rather than hiding the
-  mutation inside a read operation.
+- StartLive passes the address and key from `startLive` to OBS and uses the
+  same endpoint to refresh the key of an already live room. bilibilive retains
+  that response in memory until the session ends, the account changes or the
+  room is stopped through that session. OBS sync and start default to the
+  protocol chosen at broadcast start. Callers can request another protocol
+  from the same response. With no cached result, the read-only lookup uses
+  `FetchWebUpStreamAddr`. That endpoint returned Bilibili error `690001`
+  (`系统维护仅支持直播姬开播`) on the local account during diagnosis. The desktop
+  offers an explicit start request for an already live room when it has no
+  address. The loopback fixtures verify the handoff, including manual OBS
+  startup after an earlier sync.
 - TLS certificate verification remains enabled in all proxy modes. A custom
   proxy is not permission to disable server authentication.
 - Mutating API operations are not automatically retried. This includes the

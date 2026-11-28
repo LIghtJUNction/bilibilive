@@ -251,7 +251,10 @@ impl ObsClient {
         {
             return Err("OBS stream server must use RTMP, RTMPS or SRT".into());
         }
-        self.request("SetStreamServiceSettings", json!({"streamServiceType":"rtmp_custom","streamServiceSettings":{"server":server,"key":key,"use_auth":false}}))
+        self.request(
+            "SetStreamServiceSettings",
+            json!({"streamServiceType":"rtmp_custom","streamServiceSettings":{"server":server,"key":key,"bwtest":false,"use_auth":false}}),
+        )
     }
     pub fn start(&mut self) -> Result<Value, String> {
         self.request("StartStream", json!({}))

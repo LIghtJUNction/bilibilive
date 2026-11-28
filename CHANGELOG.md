@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.4
+
+- Reuse the stream address and key returned by Bilibili at broadcast start for
+  OBS sync and startup in the same session. The older lookup endpoint can
+  return error `690001`.
+- Sync the address and key on broadcast start when automatic OBS connection
+  is enabled. The separate automatic streaming setting controls OBS output.
+- Let the desktop explicitly request a fresh address for a live room whose
+  stream settings are missing. Keep the read-only endpoint lookup available.
+
 ## 0.1.3
 
 - Update Zuse to 0.4.2 and normalize desktop source formatting.

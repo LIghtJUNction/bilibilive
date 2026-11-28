@@ -1,7 +1,7 @@
 //! Shared application state and effects. Frontends only select operations.
 use crate::{
     auth::CookieJar,
-    bili::{BiliClient, BiliOptions},
+    bili::{BiliClient, BiliOptions, StreamEndpoints},
     config::{self, Account, Config},
     schema,
 };
@@ -26,6 +26,7 @@ struct State {
     config: Config,
     cookie_override: Option<String>,
     account_generation: u64,
+    stream_endpoints: Option<StreamEndpoints>,
     last: Value,
     danmaku: Option<EventConnection>,
     events: VecDeque<Value>,
@@ -36,6 +37,14 @@ struct State {
     obs_ignore_start_until: Instant,
     obs_ignore_stop_until: Instant,
 }
+
+impl State {
+    fn advance_account_generation(&mut self) {
+        self.account_generation = self.account_generation.wrapping_add(1);
+        self.stream_endpoints = None;
+    }
+}
+
 struct Inner {
     directory: PathBuf,
     state: Mutex<State>,
@@ -76,6 +85,7 @@ impl App {
                     config,
                     cookie_override: std::env::var("BILIBILIVE_COOKIE").ok(),
                     account_generation: 0,
+                    stream_endpoints: None,
                     last: json!({}),
                     danmaku: None,
                     events: VecDeque::new(),
@@ -130,7 +140,7 @@ impl App {
             self.reset_interaction()?;
             let mut state = self.inner.state.lock().map_err(|_| "State lock failed")?;
             state.cookie_override = Some(cookie);
-            state.account_generation = state.account_generation.wrapping_add(1);
+            state.advance_account_generation();
             Ok(())
         })
     }
@@ -168,7 +178,7 @@ impl App {
             let changed = active_identity(&state.config) != active_identity(&config);
             if changed {
                 state.cookie_override = None;
-                state.account_generation = state.account_generation.wrapping_add(1);
+                state.advance_account_generation();
             }
             state.config = config;
             changed
@@ -362,7 +372,7 @@ impl App {
             let mut state = self.inner.state.lock().map_err(|_| "State lock failed")?;
             state.cookie_override = None;
             state.danmaku = None;
-            state.account_generation = state.account_generation.wrapping_add(1);
+            state.advance_account_generation();
         }
         self.reset_interaction()?;
         Ok(
@@ -483,7 +493,7 @@ impl App {
                 let mut state = self.inner.state.lock().map_err(|_| "State lock failed")?;
                 state.cookie_override = None;
                 state.danmaku = None;
-                state.account_generation = state.account_generation.wrapping_add(1);
+                state.advance_account_generation();
                 drop(state);
                 self.reset_interaction()?;
                 Ok(json!({"active":name}))
@@ -504,7 +514,7 @@ impl App {
                     let mut state = self.inner.state.lock().map_err(|_| "State lock failed")?;
                     state.danmaku = None;
                     state.cookie_override = None;
-                    state.account_generation = state.account_generation.wrapping_add(1);
+                    state.advance_account_generation();
                 }
                 self.reset_interaction()?;
                 Ok(result)
@@ -583,20 +593,17 @@ impl App {
                 if method == "live.start" && cfg.default_area > 0 {
                     fields.entry("area_id").or_insert(json!(cfg.default_area));
                 }
+                if method == "live.stream" {
+                    return self.fetch_stream(args);
+                }
                 let client = self.client()?;
-                if method == "live.start" && cfg.delay != 0 {
+                if cfg.delay != 0 {
                     client.call("delay.set", &json!({"seconds":cfg.delay}))?;
                 }
-                let mut result = client.call(method, args)?;
-                if method == "live.start" && result["status"] == "live" && cfg.obs_auto_start {
-                    let obs = self.configure_obs_stream(&result, true);
-                    record_obs_start_result(&mut result, obs);
-                }
-                Ok(result)
+                self.start_live_and_configure_obs(&client, args, &cfg)
             }
             "live.stop" => {
-                self.reset_interaction()?;
-                let mut result = self.client()?.call(method, args)?;
+                let mut result = self.stop_live_room(args)?;
                 if self.config()?.obs_auto_stop {
                     result["obs"] = self
                         .stop_obs_output()
@@ -626,7 +633,15 @@ impl App {
                 Ok(result)
             }
             "obs.sync" | "obs.start" => {
-                let stream = self.dispatch("live.stream", &mut json!({}))?;
+                let cached = if args.get("protocol").is_some() || args.get("strategy").is_some() {
+                    None
+                } else {
+                    self.cached_stream(None)?
+                };
+                let stream = match cached {
+                    Some(stream) => stream,
+                    None => self.dispatch("live.stream", args)?,
+                };
                 self.configure_obs_stream(&stream, method == "obs.start")
             }
             "obs.stop" => self.stop_obs_output(),
@@ -726,6 +741,58 @@ impl App {
                 self.inner.media.call(name.trim_start_matches("rtc."), args)
             }
             _ => self.client()?.call(method, args),
+        }
+    }
+
+    fn start_live_room(&self, client: &BiliClient, args: &Value) -> Result<Value, String> {
+        let (result, endpoints) = client.start_live(args)?;
+        if let Some(endpoints) = endpoints {
+            self.inner
+                .state
+                .lock()
+                .map_err(|_| "State lock failed")?
+                .stream_endpoints = Some(endpoints);
+        }
+        Ok(result)
+    }
+
+    fn start_live_and_configure_obs(
+        &self,
+        client: &BiliClient,
+        args: &Value,
+        cfg: &Config,
+    ) -> Result<Value, String> {
+        let mut result = self.start_live_room(client, args)?;
+        if result["status"] == "live" && (cfg.obs_auto_start || cfg.obs_auto_connect) {
+            let obs = self.configure_obs_stream(&result, cfg.obs_auto_start);
+            record_obs_result(&mut result, obs, cfg.obs_auto_start);
+        }
+        Ok(result)
+    }
+
+    fn stop_live_room(&self, args: &Value) -> Result<Value, String> {
+        self.reset_interaction()?;
+        let result = self.client()?.call("live.stop", args)?;
+        self.inner
+            .state
+            .lock()
+            .map_err(|_| "State lock failed")?
+            .stream_endpoints = None;
+        Ok(result)
+    }
+
+    fn cached_stream(&self, args: Option<&Value>) -> Result<Option<Value>, String> {
+        let state = self.inner.state.lock().map_err(|_| "State lock failed")?;
+        match &state.stream_endpoints {
+            Some(endpoints) => endpoints.select(args),
+            None => Ok(None),
+        }
+    }
+
+    fn fetch_stream(&self, args: &Value) -> Result<Value, String> {
+        match self.cached_stream(Some(args))? {
+            Some(stream) => Ok(stream),
+            None => self.client()?.call("live.stream", args),
         }
     }
 
@@ -1268,15 +1335,22 @@ pub fn redact(value: &mut Value) {
     }
 }
 
-fn record_obs_start_result(stream: &mut Value, result: Result<Value, String>) {
+fn record_obs_result(stream: &mut Value, result: Result<Value, String>, start: bool) {
     match result {
         Ok(obs) => stream["obs"] = obs,
         Err(error) => {
             stream["ok"] = false.into();
             stream["status"] = "partial_failure".into();
             stream["room_remains_live"] = true.into();
-            stream["message"] = "The room is live, but automatic OBS streaming failed. Check OBS connection and output status, then handle streaming manually; do not repeat the room start.".into();
-            stream["obs"] = json!({"ok":false,"error":error,"room_remains_live":true});
+            let message = if start {
+                "The room is live, but automatic OBS streaming failed. Check OBS connection and output status, then handle streaming manually; do not repeat the room start."
+            } else {
+                "The room is live, but OBS did not receive the stream settings. Check the OBS connection, then sync the stream settings again."
+            };
+            stream["message"] = message.into();
+            stream["obs"] = json!({
+                "ok":false,"error":error,"room_remains_live":true,"start_requested":start
+            });
         }
     }
 }
@@ -1300,6 +1374,102 @@ pub fn is_success(value: &Value) -> bool {
 #[cfg(test)]
 mod broadcast_result_tests {
     use super::*;
+    use std::{net::TcpListener, thread};
+    use tungstenite::Message;
+
+    #[test]
+    fn ready_obs_uses_the_start_response_for_sync_and_later_manual_start() {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let obs = thread::spawn(move || {
+            for (server, key, start) in [
+                ("srt://fixture.invalid:9000", "fixture-srt-key", false),
+                ("rtmp://fixture.invalid/live", "fixture-rtmp-key", false),
+                ("srt://fixture.invalid:9000", "fixture-srt-key", true),
+            ] {
+                let (stream, _) = listener.accept().unwrap();
+                stream
+                    .set_read_timeout(Some(Duration::from_secs(3)))
+                    .unwrap();
+                let mut ws = tungstenite::accept(stream).unwrap();
+                let message = |data: Value| Message::Text(data.to_string().into());
+                ws.send(message(json!({"op":0,"d":{"rpcVersion":1}})))
+                    .unwrap();
+                ws.read().unwrap();
+                ws.send(message(json!({"op":2,"d":{"negotiatedRpcVersion":1}})))
+                    .unwrap();
+                let request_types = ["SetStreamServiceSettings", "StartStream"];
+                for request_type in &request_types[..1 + usize::from(start)] {
+                    let frame = ws.read().unwrap();
+                    let request: Value = serde_json::from_str(frame.to_text().unwrap()).unwrap();
+                    let request = &request["d"];
+                    assert_eq!(request["requestType"], *request_type);
+                    if *request_type == "SetStreamServiceSettings" {
+                        assert_eq!(request["requestData"]["streamServiceType"], "rtmp_custom");
+                        assert_eq!(
+                            request["requestData"]["streamServiceSettings"],
+                            json!({
+                                "server":server,"key":key,
+                                "bwtest":false,"use_auth":false
+                            })
+                        );
+                    }
+                    ws.send(message(json!({"op":7,"d":{
+                        "requestId":request["requestId"],"requestStatus":{"result":true,"code":100}
+                    }})))
+                    .unwrap();
+                }
+            }
+        });
+
+        let directory = std::env::temp_dir().join(format!(
+            "bilibilive-stream-handoff-{}-{}",
+            std::process::id(),
+            address.port()
+        ));
+        let config = Config {
+            obs_url: format!("ws://{address}"),
+            obs_auto_connect: true,
+            ..Config::default()
+        };
+        config.save(&directory).unwrap();
+        let app = App::new(Some(directory.clone())).unwrap();
+        let (bili, upstream) = crate::bili::tests::live_fixture(json!({"code":0,"data":{
+            "rtmp":{"addr":"rtmp://fixture.invalid/live","code":"fixture-rtmp-key"},
+            "protocols":[{"protocol":"srt","addr":"srt://fixture.invalid:9000","code":"fixture-srt-key"}]
+        }}));
+        let args = json!({"room_id":123,"area_id":371,"protocol":"srt","strategy":"only"});
+        let started = app
+            .with_account_lease(|| app.start_live_and_configure_obs(&bili, &args, &config))
+            .unwrap();
+        assert!(
+            upstream
+                .join()
+                .unwrap()
+                .starts_with("POST /room/v1/Room/startLive ")
+        );
+        assert_eq!(started["obs"], json!({"configured":true,"started":false}));
+
+        let displayed = app
+            .call("live.stream", json!({"room_id":"123","protocol":"rtmp"}))
+            .unwrap();
+        assert_eq!(displayed["key"], "fixture-rtmp-key");
+        assert!(
+            app.cached_stream(Some(&json!({"room_id":456})))
+                .unwrap()
+                .is_none()
+        );
+        let synced = app.call("obs.sync", json!({"protocol":"rtmp"})).unwrap();
+        assert_eq!(synced["configured"], true);
+        let manually_started = app.call("obs.start", json!({})).unwrap();
+        assert_eq!(manually_started["started"], true);
+        obs.join().unwrap();
+
+        app.set_cookie_override("SESSDATA=next; bili_jct=next; DedeUserID=456".into())
+            .unwrap();
+        assert!(app.cached_stream(None).unwrap().is_none());
+        std::fs::remove_dir_all(directory).unwrap();
+    }
 
     #[test]
     fn obs_start_failure_reports_partial_success_without_losing_live_room_state() {
@@ -1311,7 +1481,7 @@ mod broadcast_result_tests {
             "key": "fixture-stream-secret",
         });
         let mut failed = started.clone();
-        record_obs_start_result(&mut failed, Err("OBS fixture failure".into()));
+        record_obs_result(&mut failed, Err("OBS fixture failure".into()), true);
         assert!(!is_success(&failed));
         assert_eq!(failed["ok"], false);
         assert_eq!(failed["status"], "partial_failure");
@@ -1326,7 +1496,11 @@ mod broadcast_result_tests {
         assert!(!failed.to_string().contains("fixture-stream-secret"));
 
         let mut complete = started;
-        record_obs_start_result(&mut complete, Ok(json!({"configured":true,"started":true})));
+        record_obs_result(
+            &mut complete,
+            Ok(json!({"configured":true,"started":true})),
+            true,
+        );
         assert!(is_success(&complete));
         assert_eq!(complete["status"], "live");
         assert_eq!(complete["obs"]["started"], true);

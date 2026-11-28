@@ -161,7 +161,9 @@ bilibilive obs start
 bilibilive obs stop
 ```
 
-`obs.configure` 接受 `url` 和可选 `password`。省略密码会保留已有密码；显式传入空密码会清除它。OBS 密码存放在操作系统凭据库中。桌面 OBS 页可配置开停播联动、自动保持连接，以及 OBS 推流时联动开播。设置了 `obs_auto_connect`、`obs_link` 或 `obs_auto_stop` 后，桌面持续观察 OBS 状态，并在连接中断后重试。
+`obs.configure` 接受 `url` 和可选 `password`。省略密码会保留已有密码；显式传入空密码会清除它。OBS 密码存放在操作系统凭据库中。启用 `obs_auto_connect` 后，开播成功会将地址和密钥同步到 OBS。启用 `obs_auto_start` 后，应用还会请求 OBS 开始推流。设置了 `obs_auto_connect`、`obs_link` 或 `obs_auto_stop` 后，桌面持续观察 OBS 状态，并在连接中断后重试。
+
+同一会话中的 `obs sync` 和 `obs start` 复用该次开播的地址和密钥。独立 CLI 进程在没有开播结果时查询平台接口。使用 `--endpoint` 可以让 CLI 复用已有服务会话。
 
 纯 CLI 前台观察使用 `bilibilive obs watch`；指定 `--endpoint` 可观察已有会话中的 OBS。也可通过该端点调用 `obs.watch.start`、`obs.watch.status` 和 `obs.watch.stop` 管理后台观察器。
 
@@ -233,7 +235,7 @@ timer.stop()
 
 开发清单中的 Project Z 依赖使用各自 GitHub 仓库的默认分支，不固定 tag、revision 或 registry 版本。`Cargo.lock` 保存这一次验证采用的精确提交；下一轮更新重新获取当前分支头。
 
-本次锁文件采用 zconv 0.4.1、zcall 0.4.1、zmcpio 0.5.0、zuse-computer 0.4.0 和 zgpui 0.1.6 的公开源码。全部内部 Git 提交与 16 个外部直接依赖的稳定版本检查记录在[依赖收据](docs/evidence/dependencies-2026-11-21.json)中。
+0.1.4 沿用 0.1.3 验证过的 Project Z 依赖，包括 zuse-computer 0.4.2。各依赖的锁定提交、此次观察到的默认分支提交以及更新时遇到的编译错误记录在[0.1.4 依赖收据](docs/evidence/dependencies-0.1.4.json)中。
 
 ```sh
 python scripts/update-dependencies.py

@@ -85,11 +85,10 @@ impl App {
             if output=="OBS_WEBSOCKET_OUTPUT_STARTING"&&cfg.obs_link {
                 let mut args=json!({"protocol":cfg.protocol,"strategy":cfg.strategy});
                 if cfg.default_area>0{args["area_id"]=json!(cfg.default_area);}
-                let value=self.client()?.call("live.start",&args)?;
+                let value=self.start_live_room(&self.client()?,&args)?;
                 if value["status"]!="live"{return Err("Bilibili requires verification before OBS-linked startup; open bilibilive's live controls".into());}
             }else if output=="OBS_WEBSOCKET_OUTPUT_STOPPED"&&cfg.obs_auto_stop {
-                self.reset_interaction()?;
-                self.client()?.call("live.stop",&json!({}))?;
+                self.stop_live_room(&json!({}))?;
             }
             Ok(())
         })
