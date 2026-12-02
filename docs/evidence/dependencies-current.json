@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "project-z",
-  "base_commit": "117a0d36be47cfce922b575da5b6cc2d05900761",
-  "observed_at_utc": "2026-11-28T15:33:20.798753+00:00",
+  "base_commit": "c14fdd3e163975b9fa407cedc1ba500a62586b4d",
+  "observed_at_utc": "2026-12-02T11:55:04.119179+00:00",
   "checks": [
     {
       "command": [
@@ -68,8 +68,8 @@
       "package": "zcall",
       "version": "0.4.3",
       "repository": "https://github.com/LIghtJUNction/zcall.git",
-      "locked_commit": "d95df6835a514597fc79907eee4176e50744f96f",
-      "observed_default_head": "d95df6835a514597fc79907eee4176e50744f96f"
+      "locked_commit": "0ea83fb1d4f1189e5396f08baea3dcbd173de4b5",
+      "observed_default_head": "0ea83fb1d4f1189e5396f08baea3dcbd173de4b5"
     },
     {
       "package": "zclap",
@@ -80,10 +80,10 @@
     },
     {
       "package": "zconv",
-      "version": "0.4.3",
+      "version": "0.5.0",
       "repository": "https://github.com/LIghtJUNction/zconv.git",
-      "locked_commit": "4fd0b919c331d82dba769608cae8c29b397da4b6",
-      "observed_default_head": "4fd0b919c331d82dba769608cae8c29b397da4b6"
+      "locked_commit": "601df6b3e7a2005b91956ae7b0ef7f6adef0c450",
+      "observed_default_head": "601df6b3e7a2005b91956ae7b0ef7f6adef0c450"
     },
     {
       "package": "zgpui",
@@ -116,5 +116,5 @@
   ],
   "status": "validated",
   "changed": true,
-  "cargo_lock_sha256": "decb8ce2bdd8d475bcff70705ef473538efac670b05f4ece394948df6121b568"
+  "cargo_lock_sha256": "9231b33e71b795ef1608d06a9e55d57db9d3f389bda185edf0d21c71cc1d1b45"
 }
