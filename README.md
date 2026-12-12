@@ -1,5 +1,9 @@
 # bilibilive
 
+<!-- readmeter:views -->
+![README](https://github.com/LIghtJUNction/gh-readmeter/releases/download/portfolio-readmeters/repo-1466504355.gif)![README views (estimated)](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2FLIghtJUNction%2Fgh-readmeter%2Freleases%2Fassets%2F872106751&query=%24.download_count&label=README%20%E6%9F%A5%E7%9C%8B%E6%AC%A1%E6%95%B0%EF%BC%88%E4%BC%B0%E7%AE%97%EF%BC%89&style=flat-square&labelColor=24292f&color=087f70)
+<!-- /readmeter:views -->
+
 **用 Rust 构建的哔哩哔哩直播控制台。** 原生桌面、命令行、MCP 和 zuse 使用同一套账号、直播间与媒体操作。桌面界面基于 [zgpui](https://github.com/LIghtJUNction/zgpui)，命令行使用 [zclap](https://github.com/LIghtJUNction/zclap)，MCP 使用 [zmcpio](https://github.com/LIghtJUNction/zmcpio)，脚本由 [zuse](https://github.com/LIghtJUNction/zuse) 的原生解析器处理。
 
 [安装](#安装) · [命令行](#命令行) · [MCP](#mcp) · [zuse](#zuse-原生脚本) · [兼容范围](docs/COMPATIBILITY.md) · [StartLive 功能审计](docs/STARTLIVE_AUDIT.md)
