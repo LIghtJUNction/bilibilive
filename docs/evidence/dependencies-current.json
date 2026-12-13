@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "project-z",
-  "base_commit": "a8cdce51e746fb603901853bfc697d42fe349c76",
-  "observed_at_utc": "2026-12-13T00:51:02.278057+00:00",
+  "base_commit": "7b21a10de153691c6f011885a792b6bc455a4725",
+  "observed_at_utc": "2026-12-13T06:34:33.771859+00:00",
   "checks": [
     {
       "command": [
@@ -61,8 +61,8 @@
       "package": "z64",
       "version": "0.1.2",
       "repository": "https://github.com/LIghtJUNction/z64.git",
-      "locked_commit": "c455ac4f9c8a576e52b5b80d00de814bcc6679d2",
-      "observed_default_head": "c455ac4f9c8a576e52b5b80d00de814bcc6679d2"
+      "locked_commit": "ce1c88d820df84e0d2d33f648a91a4225f82cff7",
+      "observed_default_head": "ce1c88d820df84e0d2d33f648a91a4225f82cff7"
     },
     {
       "package": "zcall",
@@ -103,8 +103,8 @@
       "package": "zsys",
       "version": "0.1.2",
       "repository": "https://github.com/LIghtJUNction/zsys.git",
-      "locked_commit": "fc7a0a209335a27255629caa473ce1580a415c5a",
-      "observed_default_head": "fc7a0a209335a27255629caa473ce1580a415c5a"
+      "locked_commit": "039e7d3d1462be537d3f819498d8b29ae8c15b97",
+      "observed_default_head": "039e7d3d1462be537d3f819498d8b29ae8c15b97"
     },
     {
       "package": "zuse-computer",
@@ -116,5 +116,5 @@
   ],
   "status": "validated",
   "changed": true,
-  "cargo_lock_sha256": "bfff1a8127d7a6459aabe1bcfb5d530ebcc74adcf2dc703df6e822cca1626897"
+  "cargo_lock_sha256": "970ba671279a3d581a626ace3e17389ca4be16eb9436eaf56b2d9b76a37c6712"
 }

@@ -2856,7 +2856,7 @@ dependencies = [
 [[package]]
 name = "z64"
 version = "0.1.2"
-source = "git+https://github.com/LIghtJUNction/z64.git#c455ac4f9c8a576e52b5b80d00de814bcc6679d2"
+source = "git+https://github.com/LIghtJUNction/z64.git#ce1c88d820df84e0d2d33f648a91a4225f82cff7"
 
 [[package]]
 name = "zbus"
@@ -3046,7 +3046,7 @@ checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
 [[package]]
 name = "zsys"
 version = "0.1.2"
-source = "git+https://github.com/LIghtJUNction/zsys.git#fc7a0a209335a27255629caa473ce1580a415c5a"
+source = "git+https://github.com/LIghtJUNction/zsys.git#039e7d3d1462be537d3f819498d8b29ae8c15b97"
 
 [[package]]
 name = "zune-core"
