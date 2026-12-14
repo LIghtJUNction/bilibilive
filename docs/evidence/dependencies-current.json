@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "project-z",
-  "base_commit": "7b21a10de153691c6f011885a792b6bc455a4725",
-  "observed_at_utc": "2026-12-13T06:34:33.771859+00:00",
+  "base_commit": "4903cc4d904f84755a2b01b0d9d8bf4d9eebe733",
+  "observed_at_utc": "2026-12-14T00:51:39.215944+00:00",
   "checks": [
     {
       "command": [
@@ -61,60 +61,60 @@
       "package": "z64",
       "version": "0.1.2",
       "repository": "https://github.com/LIghtJUNction/z64.git",
-      "locked_commit": "ce1c88d820df84e0d2d33f648a91a4225f82cff7",
-      "observed_default_head": "ce1c88d820df84e0d2d33f648a91a4225f82cff7"
+      "locked_commit": "e64ba39ae730e7d2628adf734a14868dac54f863",
+      "observed_default_head": "e64ba39ae730e7d2628adf734a14868dac54f863"
     },
     {
       "package": "zcall",
       "version": "0.4.3",
       "repository": "https://github.com/LIghtJUNction/zcall.git",
-      "locked_commit": "1dc386a836348ea0e046a0bfc6b7e4791fa548c2",
-      "observed_default_head": "1dc386a836348ea0e046a0bfc6b7e4791fa548c2"
+      "locked_commit": "04a50c4d2bb164b2b6e2778f47db573114ac5682",
+      "observed_default_head": "04a50c4d2bb164b2b6e2778f47db573114ac5682"
     },
     {
       "package": "zclap",
       "version": "0.1.5",
       "repository": "https://github.com/LIghtJUNction/zclap.git",
-      "locked_commit": "be3cfd278e01357e4f3f1146685c1e8d125f3603",
-      "observed_default_head": "be3cfd278e01357e4f3f1146685c1e8d125f3603"
+      "locked_commit": "c5098229a777e4699e5df4eacc611cbc2e1d6776",
+      "observed_default_head": "c5098229a777e4699e5df4eacc611cbc2e1d6776"
     },
     {
       "package": "zconv",
       "version": "0.5.0",
       "repository": "https://github.com/LIghtJUNction/zconv.git",
-      "locked_commit": "e380de68f31f08957f3c9790bddeb03ce2dfc59b",
-      "observed_default_head": "e380de68f31f08957f3c9790bddeb03ce2dfc59b"
+      "locked_commit": "16fbf9fd0fa255c632b5114f006008aa5df91af9",
+      "observed_default_head": "16fbf9fd0fa255c632b5114f006008aa5df91af9"
     },
     {
       "package": "zgpui",
       "version": "0.1.9",
       "repository": "https://github.com/LIghtJUNction/zgpui.git",
-      "locked_commit": "20c416543229e55a5355685ad28f6300ff390821",
-      "observed_default_head": "20c416543229e55a5355685ad28f6300ff390821"
+      "locked_commit": "9a83d9f0273691e15e00d7421146254aacb85797",
+      "observed_default_head": "9a83d9f0273691e15e00d7421146254aacb85797"
     },
     {
       "package": "zmcpio",
       "version": "0.5.4",
       "repository": "https://github.com/LIghtJUNction/zmcpio.git",
-      "locked_commit": "5dfc8c28e381f8a8ed096d00b152c8219871c403",
-      "observed_default_head": "5dfc8c28e381f8a8ed096d00b152c8219871c403"
+      "locked_commit": "d57fce535e9309e4454a353ac97548ffdf4d1e8d",
+      "observed_default_head": "d57fce535e9309e4454a353ac97548ffdf4d1e8d"
     },
     {
       "package": "zsys",
       "version": "0.1.2",
       "repository": "https://github.com/LIghtJUNction/zsys.git",
-      "locked_commit": "039e7d3d1462be537d3f819498d8b29ae8c15b97",
-      "observed_default_head": "039e7d3d1462be537d3f819498d8b29ae8c15b97"
+      "locked_commit": "7448196148e5f6f3f34bcde4ab9047a154b47ec1",
+      "observed_default_head": "7448196148e5f6f3f34bcde4ab9047a154b47ec1"
     },
     {
       "package": "zuse-computer",
       "version": "0.9.2",
       "repository": "https://github.com/LIghtJUNction/zuse.git",
-      "locked_commit": "e4e849552159da4d211a3008d5edef0f931fbc94",
-      "observed_default_head": "e4e849552159da4d211a3008d5edef0f931fbc94"
+      "locked_commit": "6c64813b9405edaedd9457c5d045d5f46292a69f",
+      "observed_default_head": "6c64813b9405edaedd9457c5d045d5f46292a69f"
     }
   ],
   "status": "validated",
   "changed": true,
-  "cargo_lock_sha256": "970ba671279a3d581a626ace3e17389ca4be16eb9436eaf56b2d9b76a37c6712"
+  "cargo_lock_sha256": "9da655e95b193a78d118e3661795bb30af0625f81f9f56aa273535c4e7a351c1"
 }
