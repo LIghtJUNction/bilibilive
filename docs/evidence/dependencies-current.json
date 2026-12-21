@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "project-z",
-  "base_commit": "35a0ef74989e8cef84138ed87efeeb69cb72e201",
-  "observed_at_utc": "2026-12-21T00:43:55.862776+00:00",
+  "base_commit": "b60d99ddc28c05eb43d9492ac6766067ad11bca7",
+  "observed_at_utc": "2026-12-21T06:36:47.426400+00:00",
   "checks": [
     {
       "command": [
@@ -59,10 +59,10 @@
   "dependencies": [
     {
       "package": "z64",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "repository": "https://github.com/LIghtJUNction/z64.git",
-      "locked_commit": "39520894496dc6a0fef07f925e8d6dc3682a264b",
-      "observed_default_head": "39520894496dc6a0fef07f925e8d6dc3682a264b"
+      "locked_commit": "354a5e0359e3f8c51adab53a69f61845d9103cc8",
+      "observed_default_head": "354a5e0359e3f8c51adab53a69f61845d9103cc8"
     },
     {
       "package": "zcall",
@@ -116,5 +116,5 @@
   ],
   "status": "validated",
   "changed": true,
-  "cargo_lock_sha256": "41b5adadd49e4c331229296675b20d5a93a7d54e79b417d3d281924a46029a47"
+  "cargo_lock_sha256": "6713b452673f968d5b0fab8eaa69380033f09273274be77948b1ef6c9694582e"
 }
