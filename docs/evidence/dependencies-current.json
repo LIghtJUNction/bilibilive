@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "project-z",
-  "base_commit": "4aabe2930d2f818fcda7ede721499a35f930c465",
-  "observed_at_utc": "2026-12-20T18:22:32.641106+00:00",
+  "base_commit": "35a0ef74989e8cef84138ed87efeeb69cb72e201",
+  "observed_at_utc": "2026-12-21T00:43:55.862776+00:00",
   "checks": [
     {
       "command": [
@@ -61,22 +61,22 @@
       "package": "z64",
       "version": "0.1.2",
       "repository": "https://github.com/LIghtJUNction/z64.git",
-      "locked_commit": "e64ba39ae730e7d2628adf734a14868dac54f863",
-      "observed_default_head": "e64ba39ae730e7d2628adf734a14868dac54f863"
+      "locked_commit": "39520894496dc6a0fef07f925e8d6dc3682a264b",
+      "observed_default_head": "39520894496dc6a0fef07f925e8d6dc3682a264b"
     },
     {
       "package": "zcall",
-      "version": "0.4.3",
+      "version": "0.4.4",
       "repository": "https://github.com/LIghtJUNction/zcall.git",
-      "locked_commit": "04a50c4d2bb164b2b6e2778f47db573114ac5682",
-      "observed_default_head": "04a50c4d2bb164b2b6e2778f47db573114ac5682"
+      "locked_commit": "2d5b8366685b5967dd4217a42f1b71094a3856af",
+      "observed_default_head": "2d5b8366685b5967dd4217a42f1b71094a3856af"
     },
     {
       "package": "zclap",
       "version": "0.1.5",
       "repository": "https://github.com/LIghtJUNction/zclap.git",
-      "locked_commit": "c5098229a777e4699e5df4eacc611cbc2e1d6776",
-      "observed_default_head": "c5098229a777e4699e5df4eacc611cbc2e1d6776"
+      "locked_commit": "77a266e02e2a2cc62bfcb5bb14fbc9f50a0a4fc8",
+      "observed_default_head": "77a266e02e2a2cc62bfcb5bb14fbc9f50a0a4fc8"
     },
     {
       "package": "zconv",
@@ -110,11 +110,11 @@
       "package": "zuse-computer",
       "version": "0.9.2",
       "repository": "https://github.com/LIghtJUNction/zuse.git",
-      "locked_commit": "1dee11e12c9ac457e5acf654b60f6353e2851d37",
-      "observed_default_head": "1dee11e12c9ac457e5acf654b60f6353e2851d37"
+      "locked_commit": "af6b06221f4e942738696e70f23e8ad83aa49d79",
+      "observed_default_head": "af6b06221f4e942738696e70f23e8ad83aa49d79"
     }
   ],
   "status": "validated",
   "changed": true,
-  "cargo_lock_sha256": "24f1dab8bbc0f5e6766542e059d69bebcdf760af74bc80b3710b6e0392877508"
+  "cargo_lock_sha256": "41b5adadd49e4c331229296675b20d5a93a7d54e79b417d3d281924a46029a47"
 }

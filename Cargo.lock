@@ -2856,7 +2856,7 @@ dependencies = [
 [[package]]
 name = "z64"
 version = "0.1.2"
-source = "git+https://github.com/LIghtJUNction/z64.git#e64ba39ae730e7d2628adf734a14868dac54f863"
+source = "git+https://github.com/LIghtJUNction/z64.git#39520894496dc6a0fef07f925e8d6dc3682a264b"
 
 [[package]]
 name = "zbus"
@@ -2932,8 +2932,8 @@ dependencies = [
 
 [[package]]
 name = "zcall"
-version = "0.4.3"
-source = "git+https://github.com/LIghtJUNction/zcall.git#04a50c4d2bb164b2b6e2778f47db573114ac5682"
+version = "0.4.4"
+source = "git+https://github.com/LIghtJUNction/zcall.git#2d5b8366685b5967dd4217a42f1b71094a3856af"
 dependencies = [
  "zconv",
 ]
@@ -2950,7 +2950,7 @@ dependencies = [
 [[package]]
 name = "zclap"
 version = "0.1.5"
-source = "git+https://github.com/LIghtJUNction/zclap.git#c5098229a777e4699e5df4eacc611cbc2e1d6776"
+source = "git+https://github.com/LIghtJUNction/zclap.git#77a266e02e2a2cc62bfcb5bb14fbc9f50a0a4fc8"
 
 [[package]]
 name = "zconv"
@@ -3066,7 +3066,7 @@ dependencies = [
 [[package]]
 name = "zuse-computer"
 version = "0.9.2"
-source = "git+https://github.com/LIghtJUNction/zuse.git#1dee11e12c9ac457e5acf654b60f6353e2851d37"
+source = "git+https://github.com/LIghtJUNction/zuse.git#af6b06221f4e942738696e70f23e8ad83aa49d79"
 dependencies = [
  "sha1",
  "z64",
