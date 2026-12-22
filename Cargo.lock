@@ -2933,7 +2933,7 @@ dependencies = [
 [[package]]
 name = "zcall"
 version = "0.4.4"
-source = "git+https://github.com/LIghtJUNction/zcall.git#2d5b8366685b5967dd4217a42f1b71094a3856af"
+source = "git+https://github.com/LIghtJUNction/zcall.git#2dd17687e21956614e103e8e1d9f773a8d9b573d"
 dependencies = [
  "zconv",
 ]
@@ -3020,7 +3020,7 @@ dependencies = [
 [[package]]
 name = "zgpui"
 version = "0.1.9"
-source = "git+https://github.com/LIghtJUNction/zgpui.git#9a83d9f0273691e15e00d7421146254aacb85797"
+source = "git+https://github.com/LIghtJUNction/zgpui.git#42586d0ba4a3736434553fa5ce2ef5b15ae7ae76"
 
 [[package]]
 name = "zlib-rs"
@@ -3031,7 +3031,7 @@ checksum = "b268e58e7c693d7c271f93ffc4ba3b380412554231c85bf61ca7af91042a4112"
 [[package]]
 name = "zmcpio"
 version = "0.5.4"
-source = "git+https://github.com/LIghtJUNction/zmcpio.git#d57fce535e9309e4454a353ac97548ffdf4d1e8d"
+source = "git+https://github.com/LIghtJUNction/zmcpio.git#922983be3aaebc86e3287b5f0be7d9b4af102942"
 dependencies = [
  "z64",
  "zcall",
@@ -3066,7 +3066,7 @@ dependencies = [
 [[package]]
 name = "zuse-computer"
 version = "0.9.2"
-source = "git+https://github.com/LIghtJUNction/zuse.git#2e793d80252885682a42780e986189925f91c126"
+source = "git+https://github.com/LIghtJUNction/zuse.git#31e21fcea167d36061630d303a29190f30a3561f"
 dependencies = [
  "sha1",
  "z64",
