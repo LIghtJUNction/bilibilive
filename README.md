@@ -49,6 +49,8 @@ bilibilive doctor
 
 ### Arch Linux / AUR
 
+主程序可选发布版 [bilibilive](https://aur.archlinux.org/packages/bilibilive) 或开发版 [bilibilive-git](https://aur.archlinux.org/packages/bilibilive-git)（二选一）：
+
 ```sh
 yay -S bilibilive
 ```
@@ -59,7 +61,14 @@ yay -S bilibilive
 yay -S bilibilive-git
 ```
 
-OBS 的 PK 采集插件单独打包为 `bilibilive-obs-plugin` 和 `bilibilive-obs-plugin-git`。需要这组能力时安装对应插件，同时准备 `obs-studio`、`libdatachannel` 和 `ffmpeg`。AUR 使用独立的 makepkg 构建目录，以保持打包隔离；日常开发继续使用本机配置的共享 Cargo target。
+OBS 的 PK 采集插件单独打包为 `bilibilive-obs-plugin` 和 `bilibilive-obs-plugin-git`。需要这组能力时，同时准备 `obs-studio`、`libdatachannel` 和 `ffmpeg`，并在 [bilibilive-obs-plugin](https://aur.archlinux.org/packages/bilibilive-obs-plugin) 和 [bilibilive-obs-plugin-git](https://aur.archlinux.org/packages/bilibilive-obs-plugin-git) 中任选一个：
+
+```sh
+yay -S bilibilive-obs-plugin
+# 或跟随开发分支：yay -S bilibilive-obs-plugin-git
+```
+
+AUR 使用独立的 makepkg 构建目录，以保持打包隔离；日常开发继续使用本机配置的共享 Cargo target。
 
 ### GitHub Releases 与源码
 
