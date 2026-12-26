@@ -3031,7 +3031,7 @@ checksum = "b268e58e7c693d7c271f93ffc4ba3b380412554231c85bf61ca7af91042a4112"
 [[package]]
 name = "zmcpio"
 version = "0.5.4"
-source = "git+https://github.com/LIghtJUNction/zmcpio.git#922983be3aaebc86e3287b5f0be7d9b4af102942"
+source = "git+https://github.com/LIghtJUNction/zmcpio.git#8f284db0b0c501b1b6c7d2bfe115b521c2a82464"
 dependencies = [
  "z64",
  "zcall",
@@ -3066,7 +3066,7 @@ dependencies = [
 [[package]]
 name = "zuse-computer"
 version = "0.9.2"
-source = "git+https://github.com/LIghtJUNction/zuse.git#31e21fcea167d36061630d303a29190f30a3561f"
+source = "git+https://github.com/LIghtJUNction/zuse.git#71e3fb220e20898d60d5e32111b4c09855b153d6"
 dependencies = [
  "sha1",
  "z64",

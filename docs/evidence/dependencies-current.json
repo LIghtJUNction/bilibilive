@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "scope": "project-z",
-  "base_commit": "af30ab2eff9c92efb247bd480733378aededf77d",
-  "observed_at_utc": "2026-12-24T00:37:14.787395+00:00",
+  "base_commit": "d200e281783936c8e071db5163f7ecbbdfe7328e",
+  "observed_at_utc": "2026-12-26T12:23:54.447720+00:00",
   "checks": [
     {
       "command": [
@@ -96,8 +96,8 @@
       "package": "zmcpio",
       "version": "0.5.4",
       "repository": "https://github.com/LIghtJUNction/zmcpio.git",
-      "locked_commit": "922983be3aaebc86e3287b5f0be7d9b4af102942",
-      "observed_default_head": "922983be3aaebc86e3287b5f0be7d9b4af102942"
+      "locked_commit": "8f284db0b0c501b1b6c7d2bfe115b521c2a82464",
+      "observed_default_head": "8f284db0b0c501b1b6c7d2bfe115b521c2a82464"
     },
     {
       "package": "zsys",
@@ -110,11 +110,11 @@
       "package": "zuse-computer",
       "version": "0.9.2",
       "repository": "https://github.com/LIghtJUNction/zuse.git",
-      "locked_commit": "31e21fcea167d36061630d303a29190f30a3561f",
-      "observed_default_head": "31e21fcea167d36061630d303a29190f30a3561f"
+      "locked_commit": "71e3fb220e20898d60d5e32111b4c09855b153d6",
+      "observed_default_head": "71e3fb220e20898d60d5e32111b4c09855b153d6"
     }
   ],
   "status": "validated",
   "changed": true,
-  "cargo_lock_sha256": "4534030837c74ed1fc4acce2a0d490cf9db08f364f10c01e987e8ba8887f51f9"
+  "cargo_lock_sha256": "402cd80e5dba1560dc77d8b82866f797fe79844576edc12c04c011f976cc5906"
 }
