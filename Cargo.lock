@@ -3066,7 +3066,7 @@ dependencies = [
 [[package]]
 name = "zuse-computer"
 version = "0.9.2"
-source = "git+https://github.com/LIghtJUNction/zuse.git#71e3fb220e20898d60d5e32111b4c09855b153d6"
+source = "git+https://github.com/LIghtJUNction/zuse.git#4cde1f4ff859bcfa9ad54992128db51014cccd2c"
 dependencies = [
  "sha1",
  "z64",
